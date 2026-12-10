@@ -41,12 +41,30 @@ function setupUpdates(db,accounts,escape){
     return code;
   }
   const unread=id=>db.prepare("SELECT count(*) n FROM notifications WHERE account_id=? AND seen=0").get(id).n;
+  async function sendRecoveryEmail(email,code){
+    const key=process.env.RESEND_API_KEY;
+    const from=process.env.EMAIL_FROM;
+    if(!key||!from)return false;
+    const response=await fetch("https://api.resend.com/emails",{
+      method:"POST",
+      headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        from,
+        to:[email],
+        subject:"Your ticketing app password recovery code",
+        text:"Your password recovery code is "+code+". It expires in 15 minutes. If you did not request this, ignore this email."
+      }),
+      signal:AbortSignal.timeout(10000)
+    });
+    return response.ok;
+  }
   const password='<label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="256" required></label><label>Confirm password<input type="password" name="confirm" autocomplete="new-password" required></label>';
   async function handle(req,res,url){
     res.setHeader("Cache-Control","no-store");
     res.setHeader("Referrer-Policy","no-referrer");
     const user=accounts.currentAccount(req.headers.cookie);
-    const reset=url.pathname==="/forgot-password";
+    const forgot=url.pathname==="/forgot-password";
+    const reset=url.pathname==="/reset-password";
     const post=req.method==="POST";
     function redirect(path){res.writeHead(303,{Location:path});res.end()}
     function page(title,content,status=200){
@@ -56,10 +74,10 @@ function setupUpdates(db,accounts,escape){
       main{max-width:650px;margin:auto;padding:clamp(20px,6vw,52px);overflow-wrap:anywhere}h1{font:italic clamp(36px,7vw,60px)/1.1 Georgia}a{color:inherit;font-weight:bold}nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       form,label{display:grid;gap:8px;min-width:0}form{gap:18px;margin:24px 0}input,button,code{display:block;width:100%;min-width:0;background:#380616;border:1px solid #dfa953;border-radius:10px;padding:13px;color:#ffe3a4;font:inherit}
       button{background:#ffd278;color:#410416;font-weight:bold;cursor:pointer}code{font:18px monospace;user-select:all}article{padding:18px 0;border-top:1px solid #b77c45}article p{margin:6px 0}small{color:#efba77}b{margin-right:10px}</style><link rel="stylesheet" href="/mobile.css"></head>
-      <body><main><nav>${reset?'<a href="/login">← Sign in</a>':'<a href="/account">← Account</a>'}${!reset&&user?.role==="attendee"?'<a href="/tickets">My tickets →</a>':""}</nav>
-      <h1>${title}</h1>${content}</main></body></html>`);
+      <body><main><nav>${forgot||reset?'<a href="/login">← Sign in</a>':'<a href="/account">← Account</a>'}${!forgot&&!reset&&user?.role==="attendee"?'<a href="/tickets">My tickets →</a>':""}</nav>
+      <h1>${title}</h1>${content}</main><script src="/password-visibility.js" defer></script></body></html>`);
     }
-    if(!reset&&!user)return redirect("/login");
+    if(!forgot&&!reset&&!user)return redirect("/login");
     if(!post&&req.method!=="GET")return page("Method unavailable","",405);
     let fields=new URLSearchParams();
     if(post){
@@ -80,6 +98,23 @@ function setupUpdates(db,accounts,escape){
         ${n?'<form method="post"><input type="hidden" name="through" value="'+rows[0].id+'"><button>Mark all as read</button></form>':""}
         ${rows.map(r=>'<article><small>'+(r.seen?'':'<b>New</b>')+r.created_at+' UTC</small><p>'+escape(r.body)+'</p></article>').join("")||'<p>No updates yet. Your booking and waitlist updates will appear here.</p>'}
         ${rows.length===100?'<p>Showing the latest 100 updates.</p>':""}`);
+    }
+    if(forgot){
+      if(post){
+        const email=(fields.get("email")||"").trim().toLowerCase();
+        if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM){
+          return page("Email not set up yet",'<p>Password recovery email is not configured yet. The app owner needs to add RESEND_API_KEY and EMAIL_FROM in the hosting settings.</p>',503);
+        }
+        const account=db.prepare("SELECT id FROM accounts WHERE email=?").get(email);
+        if(account){
+          const code=issue(account.id,Date.now()+15*60*1000);
+          try{
+            if(!await sendRecoveryEmail(email,code))console.error("Password recovery email was rejected by the email provider.");
+          }catch(error){console.error("Password recovery email could not be sent:",error.message);}
+        }
+        return page("Check your email",'<p>If an account matches that email address, a recovery code has been sent. The code expires in 15 minutes.</p><p><a href="/reset-password">Enter recovery code →</a></p>');
+      }
+      return page("Forgot password?",'<p>Enter the email address on your account. If it matches an account, we will email you a recovery code.</p><form method="post"><label>Email<input name="email" type="email" autocomplete="email" required></label><button>Send recovery code</button></form>');
     }
     if(!reset){
       if(post){
@@ -103,7 +138,7 @@ function setupUpdates(db,accounts,escape){
       }
       error||="The email or recovery code is incorrect, expired or already used.";
     }
-    return page("Reset password",`<p>Use the code you saved in Account → Recovery code. If you never saved one, ask the app administrator for a temporary code.</p>
+    return page("Reset password",`<p>Enter the code sent to your email, or a recovery code you saved earlier. Emailed codes expire after 15 minutes.</p>
       ${error?'<p role="alert">'+error+'</p>':""}<form method="post"><label>Email<input name="email" type="email" autocomplete="username" required></label>
       <label>Recovery code<input type="password" name="code" autocomplete="off" required></label>${password}<button>Reset password</button></form>`,error?400:200);
   }

@@ -42,17 +42,17 @@ function setupUpdates(db,accounts,escape){
   }
   const unread=id=>db.prepare("SELECT count(*) n FROM notifications WHERE account_id=? AND seen=0").get(id).n;
   async function sendRecoveryEmail(email,code){
-    const key=process.env.RESEND_API_KEY;
+    const key=process.env.BREVO_API_KEY;
     const from=process.env.EMAIL_FROM;
     if(!key||!from)return false;
-    const response=await fetch("https://api.resend.com/emails",{
+    const response=await fetch("https://api.brevo.com/v3/smtp/email",{
       method:"POST",
-      headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+      headers:{"api-key":key,"accept":"application/json","Content-Type":"application/json"},
       body:JSON.stringify({
-        from,
-        to:[email],
-        subject:"Your ticketing app password recovery code",
-        text:"Your password recovery code is "+code+". It expires in 15 minutes. If you did not request this, ignore this email."
+        sender:{name:process.env.EMAIL_FROM_NAME||"Group 60 DSA Project",email:from},
+        to:[{email}],
+        subject:"Your Group 60 DSA Project password recovery code",
+        textContent:"Your password recovery code is "+code+". It expires in 15 minutes. If you did not request this, ignore this email."
       }),
       signal:AbortSignal.timeout(10000)
     });
@@ -110,8 +110,8 @@ function setupUpdates(db,accounts,escape){
     if(forgot){
       if(post){
         const email=(fields.get("email")||"").trim().toLowerCase();
-        if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM){
-          return page("Email not set up yet",'<p>Password recovery email is not configured yet. The app owner needs to add RESEND_API_KEY and EMAIL_FROM in the hosting settings.</p>',503);
+        if(!process.env.BREVO_API_KEY||!process.env.EMAIL_FROM){
+          return page("Email not set up yet",'<p>Password recovery email is not configured yet. The app owner needs to add BREVO_API_KEY and EMAIL_FROM in the hosting settings.</p>',503);
         }
         const account=db.prepare("SELECT id FROM accounts WHERE email=?").get(email);
         if(account){

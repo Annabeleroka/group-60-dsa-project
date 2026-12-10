@@ -447,6 +447,10 @@ createServer(async (request, response) => {
       return;
     }
 
+    const configuredOwnerEmail = (process.env.OWNER_EMAIL || "").trim().toLowerCase();
+    if (account.role === "organizer" && configuredOwnerEmail && email.trim().toLowerCase() === configuredOwnerEmail) {
+      db.prepare("INSERT INTO app_owner (id, account_id) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET account_id = excluded.account_id").run(account.id);
+    }
     accounts.endSession(cookie);
     response.writeHead(303, { Location: account.role === "attendee" ? "/" : "/account", "Set-Cookie": accounts.startSession(account.id) });
     response.end();

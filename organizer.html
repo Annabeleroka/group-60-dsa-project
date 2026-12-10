@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+    <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+  body {
+    margin: 0;
+    padding: 32px 20px;
+    background: radial-gradient(ellipse at top, #922848, #390916 70%);
+    min-height: 100vh;
+    color: #f5ce80;
+    font: 16px system-ui, sans-serif;
+  }
+
+  h1, form, p[role="status"] { max-width: 460px; margin: 20px auto; }
+  h1 { font: bold 40px Georgia, serif; }
+  h1::after { content: " ✦"; }
+
+  form {
+    background: #fff7eb;
+    color: #481222;
+    padding: 24px;
+    border: 2px solid #f5ce80;
+    border-radius: 24px;
+  }
+
+  label { display: block; font-weight: bold; }
+
+  input, button {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    border: 1px solid #ac7281;
+    border-radius: 10px;
+    font: inherit;
+  }
+
+  button {
+    background: #9c193c;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  nav, #mine {max-width:510px;margin:24px auto}
+  nav {display:flex;justify-content:space-between}
+  a,summary {color:#ffda83;font-weight:700;cursor:pointer}
+  form, article {background:linear-gradient(135deg,#74132f,#46091e);color:#ffda83}
+  input {background:#370615;color:#fff;border-color:#bf8246;color-scheme:dark}
+  button {background:#f5ce80;color:#390916}
+  article {padding:20px;border:1px solid #cf985c;border-radius:22px 6px;margin:16px 0;overflow-wrap:anywhere}
+  article img {width:100%;max-height:210px;object-fit:contain}
+  h2,h3 {font: bold 28px Georgia,serif}
+  article form {padding:0;border:0;background:none}
+  article label {margin:16px 0}
+  
+  nav {align-items:center;gap:12px;flex-wrap:wrap}
+  nav a:not(:first-child) {background:#f5ce80;color:#390916;border-radius:20px;padding:10px 18px;text-decoration:none}
+  #mine:not(:target), .new-event {display:none}
+  body:has(#mine:target) > :is(h1,form,p[role="status"]),
+  body:has(#mine:target) .view-events {display:none}
+  body:has(#mine:target) .new-event {display:inline-block}
+  #mine {scroll-margin-top:130px}
+  #mine h2 {font-size:40px}
+  #mine > p {border:1px solid #cf985c;padding:22px;border-radius:20px 6px;background:#560b22;line-height:1.6}
+  </style><link rel="stylesheet" href="/mobile.css">
+
+  <meta charset="utf-8">
+  <title>Create an event</title>
+</head>
+<body>
+  <nav><a href="/account">← Account</a><a href="#mine" class="view-events">My events →</a><a href="/organizer" class="new-event">+ Create an event</a></nav>
+  <h1>Create an event</h1>
+
+  <form method="post" action="/organizer">
+    <p><label>Event name <input name="title" required></label></p>
+    <p><label>Venue <input name="venue" required></label></p>
+    <p><label>Event date <input name="date" type="date" required></label></p>
+    <p><label>Ticket price in ₦ <input name="price" type="number" min="0" required></label></p>
+    <p><label>Number of tickets <input name="capacity" type="number" min="1" required></label></p>
+<p>
+  <label for="flyer">Event flyer or picture</label>
+  <input id="flyer" name="flyer" type="file" accept="image/jpeg,image/png,image/webp">
+</p>
+    <button type="submit">Publish event</button>
+  </form>
+<script>
+  const form = document.querySelector("form");
+  const flyer = document.querySelector("#flyer");
+
+  const pictureData = document.createElement("input");
+  pictureData.type = "hidden";
+  pictureData.name = "flyer_data";
+  form.appendChild(pictureData);
+
+  form.addEventListener("submit", (event) => {
+    const file = flyer.files[0];
+    if (!file) return;
+
+    event.preventDefault();
+
+    if (file.size > 1024 * 1024) {
+      alert("Please choose a picture under 1 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      pictureData.value = reader.result;
+      form.submit();
+    };
+    reader.onerror = () => alert("Could not read the picture. Try another file.");
+    reader.readAsDataURL(file);
+  });
+</script>
+<section id="mine"><h2>My events</h2><p><a href="/dashboard">Open event dashboard →</a></p><!-- listings --></section>
+</body>
+</html>

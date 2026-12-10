@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff check-in | Group 60 DSA Project</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 18px;
+      background: repeating-linear-gradient(
+        135deg, #360815 0 22px, #410b1c 22px 44px
+      );
+      color: #f5ce80;
+      font: 16px system-ui, sans-serif;
+    }
+    main {
+      max-width: 600px;
+      margin: 25px auto;
+      padding: 26px;
+      background: #68132e;
+      border: 1px solid #f5ce80;
+      border-top: 7px solid #f5ce80;
+      border-radius: 14px;
+    }
+    h1 { margin-top: 0; font: 40px Georgia, serif; }
+    form { display: grid; gap: 10px; }
+    select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #f5ce80;
+      border-radius: 8px;
+      font: inherit;
+    }
+    select, textarea { background: #360815; color: #f5ce80; }
+    button { background: #f5ce80; color: #360815; font-weight: bold; }
+    a { color: #f5ce80; }
+  </style><link rel="stylesheet" href="/mobile.css">
+</head>
+<body>
+  <main>
+    <h1>Staff check-in</h1>
+    <!-- check-in-result -->
+
+    <form method="post" action="/staff/check-in">
+      <label for="event">Assigned event</label>
+      <select id="event" name="eventId" required>
+        <option value="">Choose an event</option>
+        <!-- assigned-events -->
+      </select>
+
+      <label for="qr-image">Scan a QR image</label>
+      <input id="qr-image" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+      <p id="scan-status" role="status"></p>
+
+      <label for="code">Ticket code</label>
+      <textarea id="code" name="code" rows="3" maxlength="300"
+                placeholder="Paste the code from the QR ticket" required></textarea>
+
+      <button type="submit">Check in ticket</button>
+    </form>
+
+    <p><a href="/account">Back to your account</a></p>
+  </main>
+  <script src="/assets/jsqr.js"></script>
+  <script>
+    const qrImage = document.querySelector("#qr-image");
+    const ticketCode = document.querySelector("#code");
+    const scanStatus = document.querySelector("#scan-status");
+
+    qrImage.addEventListener("change", async () => {
+      const file = qrImage.files[0];
+      if (!file) return;
+      ticketCode.value = "";
+      if (file.size > 12 * 1024 * 1024) {
+        scanStatus.textContent = "Choose an image up to 12 MB.";
+        qrImage.value = "";
+        return;
+      }
+      if (typeof window.jsQR !== "function") {
+        scanStatus.textContent = "The QR reader failed to load. Refresh or paste the ticket code.";
+        return;
+      }
+
+      qrImage.disabled = true;
+      scanStatus.textContent = "Reading QR image…";
+      const imageUrl = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = imageUrl;
+        await image.decode();
+        const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.fillStyle = "white";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        const code = window.jsQR(pixels.data, pixels.width, pixels.height)?.data;
+        if (!code || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(code) || code.length > 300) {
+          scanStatus.textContent = "No ticket QR code found. Try a clearer image or paste the code.";
+          return;
+        }
+        ticketCode.value = code;
+        scanStatus.textContent = "Ticket code read. Choose the event and click Check in ticket.";
+      } catch {
+        scanStatus.textContent = "Could not read this image. Try another one or paste the code.";
+      } finally {
+        URL.revokeObjectURL(imageUrl);
+        qrImage.disabled = false;
+        qrImage.value = "";
+      }
+    });
+  </script>
+</body>
+</html>

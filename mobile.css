@@ -1,0 +1,46 @@
+@media(max-width:700px){
+  html { -webkit-text-size-adjust:100%; }
+  body { overflow-wrap:anywhere; }
+  body,main,section,nav,form,label,article,header,ul,li,div,details,select,input,textarea,button {min-width:0}
+  img,video,canvas,select,input,textarea,button {max-width:100%}
+  input,select,textarea {font-size:16px}
+  button,select,summary {min-height:44px}
+  summary {padding-block:10px}
+  nav,.ticket-nav {flex-wrap:wrap}
+  nav a,.site-menu a {min-height:44px;display:inline-flex;align-items:center}
+  body:has(>main) {padding:16px;grid-template-columns:minmax(0,1fr)}
+  .site-menu {gap:4px 12px;padding:8px 14px}
+  .ticket .booking {padding:18px;max-width:100%}
+  .ticket .poster {padding:22px 18px}
+  .ticket #finder {padding:12px;gap:12px}
+  #finder button {flex:1 1 132px}
+  .ticket .event-card select {min-height:44px}
+  .sign-in-layout .sign-in-art {min-height:175px}
+  .sign-in-layout .sign-in-details {padding:20px}
+  .sign-in-details a {display:inline-block;padding-block:7px}
+  main.account-hub .account-banner {padding-bottom:16px}
+  .pass img {height:auto}
+  .ticket-list .pass {grid-template-columns:minmax(0,1fr)}
+  .pass .stub {border-left:none;border-top:2px dashed #c89b55}
+  .ticket-list,.ticket-list li {max-width:100%}
+  .pass-title code {white-space:normal;overflow-wrap:anywhere}
+  .owner-graphics .flyer-choice {grid-template-columns:56px minmax(0,1fr) auto}
+  body>form,article form {max-width:100%;box-sizing:border-box}
+  article form label {flex:1 1 100%}
+  article form button {max-width:100%}
+  input[type=file] {width:100%;box-sizing:border-box}
+  .account-hub .account-signout button {padding-inline:12px}
+}
+@media(max-width:420px){
+  body:has(>main) {padding:12px}
+  main:not(.ticket):not(.account-hub):not(:has(.sign-in-layout)):not(:has(.ticket-hero)) {padding:18px}
+  .account-hub .account-banner::after {width:37%;top:6px}
+  .account-hub .account-banner h1 {font-size:36px}
+  .ticket .poster h1 {font-size:clamp(38px,12vw,50px)}
+  .ticket .site-menu a:first-child {margin-right:0}
+  .ticket #finder label {flex-basis:100%}
+  .ticket .booking {padding:14px}
+  .ticket-hero h1 {font-size:40px}
+  body>form {padding:16px}
+  .account-hub .account-card {padding:16px 0}
+}

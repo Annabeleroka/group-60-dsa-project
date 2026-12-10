@@ -1,0 +1,8 @@
+node_modules/
+tickets.db
+tickets.db-shm
+tickets.db-wal
+.env
+.env.*
+!.env.example
+signup-draft.html

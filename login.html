@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Group 60 DSA Project</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at top, #9c193c, #390916 70%);
+      color: #481222;
+      font: 16px system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 420px);
+      padding: 28px;
+      border: 2px solid #f5ce80;
+      border-radius: 24px;
+      background: #fff7eb;
+    }
+    h1 { margin: 0 0 24px; font: bold 36px Georgia, serif; }
+    h1 span { color: #946116; }
+    form { display: grid; gap: 10px; }
+    label { font-weight: bold; }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ac7281;
+      border-radius: 10px;
+      font: inherit;
+    }
+    button {
+      margin-top: 8px;
+      background: #9c193c;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    a { color: #9c193c; }
+    main:has(.sign-in-layout) { width: min(100%, 930px); padding: 0; overflow: hidden; box-shadow: 0 26px 80px #21030caa; }
+    .sign-in-layout { display: grid; grid-template-columns: 1.12fr 1fr; }
+    .sign-in-art { min-height: 440px; position: relative; overflow: hidden; background: #4d0e24; color: #ffdda0; }
+    .sign-in-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .sign-in-art button { position: absolute; bottom: 14px; right: 14px; width: auto; min-height: 44px; margin: 0; padding: 8px 14px; background: #361021; border-color: #f5ce80; color: #ffdda0; }
+    .sign-in-art button:focus-visible { outline: 2px solid #ffdda0; outline-offset: 2px; }
+    .sign-in-details { display: grid; align-content: center; padding: clamp(22px, 5vw, 50px); }
+    .sign-in-details h1 { margin-bottom: 13px; font-size: clamp(2.5rem, 5vw, 4.1rem); font-weight: 400; }
+    .sign-in-details .sign-in-intro { margin: 0 0 22px; }
+    @media (max-width: 660px) { .sign-in-layout { grid-template-columns: 1fr; } .sign-in-art { min-height: 240px; } }
+  
+  /* Signed-in programme. Scoped to the account screen only. */
+  body:has(main.account-hub) {
+    background:radial-gradient(ellipse at 10% 12%,#a0102b,transparent 53%),linear-gradient(135deg,#610418,#29020c 82%);
+    padding:clamp(20px,5vw,72px); color:#ffcf72;
+  }
+  main.account-hub {width:min(100%,1100px);min-width:0;display:grid;grid-template-columns: 40fr 60fr;gap:0 7%;align-items:center;border-radius:0}
+  .account-hub .account-banner {padding:0;min-width:0;min-height:0;border:0;border-radius:0;background:none;overflow:visible;grid-row:1/3}
+  .account-hub .account-banner::after {content:"";position:static;transform:none;display:block;width:100%;aspect-ratio:360/220;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20220%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22foil%22%20x2%3D%221%22%20y2%3D%22.8%22%3E%3Cstop%20stop-color%3D%22%23ad661e%22%2F%3E%3Cstop%20offset%3D%22.32%22%20stop-color%3D%22%23ffe390%22%2F%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%23edb549%22%2F%3E%3Cstop%20offset%3D%22.82%22%20stop-color%3D%22%23ffdf82%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bd741a%22%2F%3E%3C%2FlinearGradient%3E%0A%3Cpath%20id%3D%22pass%22%20d%3D%22M0%200%20H230%20V44%20a13%2013%200%200%200%200%2026%20V114%20H0%20V70%20a13%2013%200%200%200%200%20-26Z%22%2F%3E%0A%3Cpath%20id%3D%22spark%22%20d%3D%22M0%20-16%20Q1%20-1%2012%200%20Q1%201%200%2016%20Q-1%201%20-12%200%20Q-1%20-1%200%20-16%22%2F%3E%3C%2Fdefs%3E%0A%3Cg%20stroke%3D%22%23ecab44%22%20fill%3D%22none%22%20opacity%3D%22.5%22%20transform%3D%22rotate(-16%20180%20110)%22%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%22110%22%20rx%3D%22177%22%20ry%3D%2268%22%2F%3E%3Cellipse%20cx%3D%22180%22%20cy%3D%22110%22%20rx%3D%22170%22%20ry%3D%2274%22%2F%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(79%2025)%20rotate(13%20115%2057)%22%20stroke%3D%22%23efb853%22%3E%3Cuse%20href%3D%22%23pass%22%20fill%3D%22%23930e25%22%2F%3E%3Cpath%20d%3D%22M18%208H212V106H18Z%20M171%200V114%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2014H155%22%20stroke-width%3D%223%22%2F%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(55%2066)%20rotate(-12%20115%2057)%22%20fill%3D%22%2368091b%22%3E%3Cuse%20href%3D%22%23pass%22%20fill%3D%22url(%23foil)%22%2F%3E%3Cpath%20d%3D%22M19%208H211V106H19Z%20M24%2013H162V101H24Z%22%20fill%3D%22none%22%20stroke%3D%22%238f4c19%22%2F%3E%3Cpath%20d%3D%22M171%200V114%22%20stroke%3D%22%237c3616%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%3Ctext%20x%3D%2293%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%22%20font-size%3D%2211%22%20letter-spacing%3D%223%22%3ELAGOS%3C%2Ftext%3E%3Ctext%20x%3D%2293%22%20y%3D%2267%22%20font-family%3D%22Georgia%22%20font-size%3D%2229%22%20font-style%3D%22italic%22%20text-anchor%3D%22middle%22%3ERunway%3C%2Ftext%3E%3Ctext%20x%3D%2293%22%20y%3D%2288%22%20text-anchor%3D%22middle%22%20font-size%3D%229%22%20letter-spacing%3D%223%22%3EADMIT%20ONE%3C%2Ftext%3E%0A%3Crect%20x%3D%22181%22%20y%3D%2216%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2219%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2222%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2225%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2228%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2231%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2234%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2237%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2240%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2243%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2246%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2249%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2252%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2255%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2258%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2261%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2264%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2267%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2270%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2273%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2276%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2279%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2282%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2285%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2288%22%20width%3D%2222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2291%22%20width%3D%2222%22%20height%3D%222%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2294%22%20width%3D%2222%22%20height%3D%221.5%22%2F%3E%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23ffda76%22%3E%3Cuse%20href%3D%22%23spark%22%20x%3D%2243%22%20y%3D%2249%22%2F%3E%3Cuse%20href%3D%22%23spark%22%20x%3D%22322%22%20y%3D%22145%22%2F%3E%3Cuse%20href%3D%22%23spark%22%20x%3D%22280%22%20y%3D%22190%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;margin:20px auto 0;z-index:auto}
+  .account-hub .account-banner h1 {font:normal clamp(52px,6.6vw,90px)/.96 Georgia,serif;letter-spacing:-.05em;margin:0 0 20px;color:#ffcf72}
+  .account-hub .account-banner h1::first-line {font-style:italic}
+  .account-hub .account-banner p {font-size:15px;color:#ffce80}
+  .account-hub .account-banner strong {text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+  .account-hub .account-actions {display:block;counter-reset:entry;margin:0;min-width:0;border-top:1px solid #d69b4d}
+  .account-hub .account-card {counter-increment:entry;display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:5px 12px;min-height:0;padding:clamp(16px,2vw,26px) 0;border:0;border-radius:0;border-bottom:1px solid #f8ba544d;background:none;color:#ffd783;transition:padding .22s,background .22s}
+  .account-hub .account-card::before {content:counter(entry,decimal-leading-zero);font:italic 17px Georgia;color:#e5a44f}
+  .account-hub .account-card strong {font:400 clamp(26px,2.9vw,40px)/1.1 Georgia;letter-spacing:-.025em}
+  .account-hub .account-card small {grid-column:2/3;font:14px/1.45 system-ui;color:#efbb79}
+  .account-hub .account-card span:nth-child(2) {grid-column:3;grid-row:1/3;transform:rotate(-35deg);font-size:26px;transition:transform .25s}
+  .account-hub .account-card:is(:hover,:focus-visible) {transform:none;background:linear-gradient(90deg,#d31a383d,transparent);padding-left:10px}
+  .account-hub .account-card:is(:hover,:focus-visible) span {transform:rotate(0)}
+  .account-hub .account-signout {grid-column:2;margin-top:16px}
+  .account-hub .account-signout button {border:0;border-radius:0;color:#ffce75;text-decoration:underline;text-underline-offset:5px;padding:6px 0}
+  @keyframes passFloat {50% {transform:translateY(-6px) rotate(1deg)}}
+  @media(prefers-reduced-motion:no-preference){.account-hub .account-banner::after {animation:passFloat 6s ease-in-out infinite}}
+  @media(prefers-reduced-motion:reduce){.account-hub .account-card,.account-hub .account-card span:nth-child(2){transition:none}}
+  @media(max-width:800px){
+    main.account-hub {display:block}
+    .account-hub .account-banner {padding:20px 0 28px;display:block}
+    .account-hub .account-banner::after {position:absolute;width:34%;right:0;top:8%;margin:0}
+    .account-hub .account-banner h1 {font-size:clamp(40px,8vw,60px);max-width:65%;margin-bottom:14px}
+    .account-hub .account-card {grid-template-columns:24px 1fr auto;gap:5px 10px}
+    .account-hub .account-card small {font-size:13px}
+  }
+  @media(max-width:480px){.account-hub .account-banner::after{width:41%;top:0}.account-hub .account-banner h1{max-width:55%}}
+</style><link rel="stylesheet" href="/mobile.css">
+</head>
+<body>
+  <main>
+    <div class="sign-in-layout">
+      <section class="sign-in-art" aria-label="Runway motion graphics">
+        <canvas id="runway-reel" data-flyers="" width="576" height="576" aria-hidden="true"></canvas>
+        <button id="reel-control" type="button">Play animation</button>
+      </section>
+      <div class="sign-in-details">
+    <h1>Sign in <span aria-hidden="true">✦</span></h1>
+    <p class="sign-in-intro">Sign in to manage events or find your tickets.</p>
+
+    <form method="post" action="/login">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required>
+
+      <button type="submit">Sign in</button>
+    </form>
+
+    <p><a href="/forgot-password">Forgot password?</a></p>
+    <p>New here? <a href="/signup">Create attendee account</a></p>
+    <p><a href="/">Back to events</a></p>
+    </div>
+    </div>
+
+    <script>
+  const size = 576;
+  const canvas = document.querySelector("#runway-reel");
+  const g = canvas.getContext("2d");
+  const flyers = canvas.dataset.flyers.split(",").filter(id => /^[1-9]\d*$/.test(id)).map(id => {
+    const image = new Image();
+    image.src = "/api/events/" + id + "/flyer";
+    return image;
+  });
+  const reel = [0, ...flyers.slice(0, 1), 1, ...flyers.slice(1, 2), 2, ...flyers.slice(2)];
+  const sceneSeconds = 2.4;
+  const glow = (x,y,r,color) => {
+    const grad=g.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,color);grad.addColorStop(1,"transparent");
+    g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);
+  };
+  function star(x,y,r,a) {
+    g.save();g.translate(x,y);g.rotate(a);g.beginPath();
+    for(let i=0;i<8;i++){const d=i%2 ? r*.19:r, angle=i*Math.PI/4; g.lineTo(Math.cos(angle)*d,Math.sin(angle)*d);}
+    g.closePath();g.fillStyle="#ffe9b6";g.fill();g.restore();
+  }
+  function gold(x,y,w) {
+    const grad=g.createLinearGradient(x,y,x+w,y+100);
+    ["#6e361a","#de974a","#fff0b6","#ac6130","#f4c56f"].forEach((v,i)=>grad.addColorStop(i/4,v));
+    return grad;
+  }
+  function draw(time) {
+    const position = Math.min(reel.length - 1, Math.floor(time / sceneSeconds));
+    const frame = reel[position];
+    const scene = typeof frame === "number" ? frame : 0;
+    const t = time - position * sceneSeconds;
+    g.fillStyle="#250811";g.fillRect(0,0,size,size);
+    glow(390+Math.sin(t*2)*80,185,460,"#c13557");
+    if (typeof frame !== "number" && frame.complete && frame.naturalWidth) {
+      const scale = Math.min(500 / frame.naturalWidth, 500 / frame.naturalHeight);
+      const width = frame.naturalWidth * scale;
+      const height = frame.naturalHeight * scale;
+      const x = (size - width) / 2;
+      const y = (size - height) / 2;
+      g.strokeStyle = "#f5ce80";
+      g.lineWidth = 2;
+      g.strokeRect(x - 7, y - 7, width + 14, height + 14);
+      g.drawImage(frame, x, y, width, height);
+    } else if(scene===0){
+      for(let n=0;n<13;n++){
+        const y=60+n*41+Math.sin(n*.8+t*2.1)*36, drift=Math.sin(t*1.8+n*.31)*95;
+        const cloth=g.createLinearGradient(0,y-70,size,y+120);
+        ["#230813","#7d1738","#dc4c66","#541326","#f2b078","#360d1d"].forEach((v,i)=>cloth.addColorStop(i/5,v));
+        g.beginPath();g.moveTo(-80,y+100);g.bezierCurveTo(85,y-225+drift,330,y+155-drift,656,y-95);
+        g.bezierCurveTo(430,y+230-drift,180,y-125+drift,-80,y+144);g.closePath();
+        g.fillStyle=cloth;g.fill();g.strokeStyle="#efba7455";g.lineWidth=1.5;g.stroke();
+      }
+      glow(285+Math.sin(t*2.2)*200,245,150,"#ffbf695e");
+    } else if(scene===1) {
+      for(let i=3;i>=0;i--){
+        g.save();g.translate(310+i*16+Math.sin(t*2+i*.4)*72,270-i*41+Math.sin(t*2.8+i)*30);g.rotate(-.29+i*.17+t*.2);
+        g.shadowColor="#16070d";g.shadowBlur=24;g.shadowOffsetY=12;
+        g.fillStyle=i%2===0 ? gold(-175,-90,350):"#7f1c39";
+        g.beginPath();g.roundRect(-172,-83,344,166,21);g.fill();
+        g.shadowBlur=0;g.shadowOffsetY=0;
+        g.strokeStyle=i%2===0?"#6a381b":"#ffd18b";g.lineWidth=2;g.strokeRect(-156,-67,312,134);
+        g.setLineDash([5,6]);g.beginPath();g.moveTo(89,-67);g.lineTo(89,67);g.stroke();g.setLineDash([]);
+        g.fillStyle=i%2===0?"#441426":"#fff0bf";g.font="600 27px Georgia";g.fillText("Lagos Fashion", -139,3);
+        g.font="13px sans-serif";g.fillText("SHOW TICKET", -137,30);star(122,0,16,t*.9);
+        g.restore();
+      }
+    } else {
+      for(let i=0;i<5;i++){
+        const spot=110+i*90+Math.sin(t*2+i)*42;
+        const beam=g.createLinearGradient(spot,20,spot,530);
+        beam.addColorStop(0,"#ffeabd9c");beam.addColorStop(1,"#d27c3800");
+        g.fillStyle=beam;g.beginPath();g.moveTo(spot-8,0);g.lineTo(spot+8,0);
+        g.lineTo(300+Math.sin(i)*260,566);g.lineTo(240+Math.sin(i)*260,566);g.fill();
+        glow(spot,48,58,"#ffe5ad80");
+      }
+      g.fillStyle=gold(20,420,560);g.beginPath();g.moveTo(240,360);g.lineTo(336,360);g.lineTo(545,576);g.lineTo(31,576);g.closePath();g.fill();
+      g.fillStyle="#661732";g.beginPath();g.moveTo(247,362);g.lineTo(329,362);g.lineTo(515,576);g.lineTo(61,576);g.closePath();g.fill();
+      for(let i=0;i<7;i++){
+        const phase=(t*1.8+i*.37)%1;
+        const x=i%2? 92+i*7:477-i*10,y=201+i*40;
+        glow(x,y,32,"#ffe0ad"+Math.floor((1-phase)*175).toString(16).padStart(2,"0"));
+        if(phase<.3)star(x,y,8+phase*20,t);
+      }
+    }
+    for(let i=0;i<36;i++){
+      const x=(i*97+time*(i%4+1)*9)%size,y=(i*137+Math.sin(i+time)*26+size)%size;
+      g.fillStyle=i%3===0?"#fff0bc99":"#e6a76766";g.fillRect(x,y,i%3+1,i%3+1);
+    }
+    const fade=Math.max(0,1-t/.19,1-(2.4-t)/.19);
+    g.fillStyle="rgba(31,6,16,"+(fade*.86)+")";g.fillRect(0,0,size,size);
+  }
+
+  const control = document.querySelector("#reel-control");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let frame;
+  let start = 0;
+  let elapsed = 1.05;
+  let playing = false;
+
+  function animate(now) {
+    if (!playing) return;
+    if (!start) start = now - elapsed * 1000;
+    elapsed = ((now - start) / 1000) % (reel.length * sceneSeconds);
+    draw(elapsed);
+    frame = requestAnimationFrame(animate);
+  }
+
+  function setPlaying(next) {
+    playing = next;
+    control.textContent = playing ? "Pause animation" : "Play animation";
+    cancelAnimationFrame(frame);
+    if (playing) {
+      start = 0;
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  control.addEventListener("click", () => setPlaying(!playing));
+  reducedMotion.addEventListener("change", (event) => {
+    if (event.matches) setPlaying(false);
+  });
+  draw(elapsed);
+  setPlaying(!reducedMotion.matches);
+    </script>
+  </main>
+</body>
+</html>

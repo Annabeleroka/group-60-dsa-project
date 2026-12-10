@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Group 60 DSA Project</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at top, #941c40, #310815 70%);
+      color: #f5ce80;
+      font: 16px system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 460px);
+      padding: 28px;
+      border: 2px dashed #e5b35c;
+      border-radius: 18px;
+      background: #4a1025;
+    }
+    h1 { margin: 0 0 22px; font: 42px Georgia, serif; }
+    form { display: grid; gap: 12px; }
+    select, button {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px;
+      border: 1px solid #e5b35c;
+      border-radius: 8px;
+      font: inherit;
+    }
+    select { background: #390916; color: #f5ce80; }
+    button { background: #f5ce80; color: #390916; font-weight: bold; cursor: pointer; }
+    a { color: #f5ce80; }
+    .hold-countdown { padding: 10px; border: 1px solid #e5b35c; border-radius: 8px; font-variant-numeric: tabular-nums; }
+    button:disabled { opacity: .55; cursor: default; }
+  </style><link rel="stylesheet" href="/mobile.css">
+</head>
+<body>
+  <main>
+    <h1>Checkout</h1>
+    <!-- booking-summary -->
+    <form method="post" action="/pay">
+      <!-- booking-reference -->
+      <label for="card">Test card</label>
+      <select id="card" name="card">
+        <option value="success">Successful test card</option>
+        <option value="declined">Declined test card</option>
+      </select>
+      <button id="pay-button" type="submit">Pay for tickets</button>
+    </form>
+    <p><a href="/tickets">Back to My tickets</a></p>
+  </main>
+  <script>
+    const countdown = document.querySelector("[data-remaining-ms]");
+    if (countdown) {
+      const duration = Number(countdown.dataset.remainingMs);
+      const start = performance.now();
+      const payButton = document.querySelector("#pay-button");
+      let timer;
+      function updateCountdown() {
+        const seconds = Math.max(0, Math.ceil((duration - (performance.now() - start)) / 1000));
+        if (seconds === 0) {
+          countdown.textContent = "Booking expired. Your tickets were released.";
+          payButton.disabled = true;
+          clearInterval(timer);
+          return false;
+        }
+        countdown.textContent = "Time to pay: " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+        return true;
+      }
+      if (updateCountdown()) timer = setInterval(updateCountdown, 250);
+    }
+  </script>
+</body>
+</html>

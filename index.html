@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group 60 DSA Project Tickets</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --wine: #390916;
+      --red: #9c193c;
+      --gold: #f5ce80;
+      --cream: #fff7eb;
+      --ink: #481222;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(20px, 6vw, 96px) 18px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 10% 0%, #8a2441, transparent 52%), var(--wine);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif;
+    }
+
+    .ticket {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      width: min(100%, 880px);
+      overflow: hidden;
+      border: 1px solid #deac5c;
+      border-radius: 28px;
+      box-shadow: 0 24px 72px #21030c99;
+    }
+
+    .poster {
+      position: relative;
+      isolation: isolate;
+      min-height: 510px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: clamp(24px, 5vw, 44px);
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 31%, #bb3a57, #781831 63%, #490d21);
+      color: var(--gold);
+    }
+
+    .poster::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 13px;
+      border: 1px solid #f5ce8066;
+      border-radius: 19px 0 0 19px;
+      pointer-events: none;
+    }
+
+    .art {
+      position: relative;
+      width: min(100%, 218px);
+      height: 250px;
+      justify-self: center;
+      margin: 0 auto 18px;
+      border: 1px solid #f5ce8077;
+      border-radius: 50% 50% 46% 46%;
+      background: radial-gradient(ellipse at 50% 75%, #f4c47232, transparent 66%);
+    }
+
+    .art::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid #f5ce8033;
+      border-radius: inherit;
+    }
+
+    .dress {
+      position: absolute;
+      top: 15%;
+      left: 14%;
+      width: 72%;
+      height: 72%;
+      background: repeating-linear-gradient(103deg, #fff2bb 0%, #e4a94b 13%, #facf7d 24%);
+      clip-path: polygon(27% 0, 40% 5%, 50% 16%, 60% 5%, 73% 0, 79% 8%, 65% 41%, 75% 62%, 99% 95%, 82% 99%, 66% 94%, 50% 100%, 34% 94%, 18% 99%, 1% 95%, 25% 62%, 35% 41%, 21% 8%);
+    }
+
+    .spark {
+      position: absolute;
+      color: #ffecb7;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .spark:first-of-type { top: 14%; left: 7%; }
+    .spark:nth-of-type(2) { top: 31%; right: 6%; font-size: 18px; }
+    .spark:nth-of-type(3) { bottom: 9%; right: 11%; }
+
+    .location {
+      margin: 0 0 9px;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 { margin: 0; font-family: Georgia, serif; line-height: 1.05; }
+    h1 { max-width: 7ch; color: #fff5dc; font-size: clamp(3rem, 6.3vw, 5rem); font-weight: 400; }
+    h2 { font-size: clamp(2.05rem, 4vw, 2.7rem); }
+
+    .booking {
+      align-content: center;
+      display: grid;
+      gap: 20px;
+      padding: clamp(24px, 5vw, 48px);
+      background: var(--cream);
+    }
+
+    .count {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      border: 1px solid #ddbc88;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #faebd4;
+    }
+
+    .count strong { color: var(--red); font-size: 1.4rem; }
+
+    form { display: grid; gap: 10px; }
+    label { font-weight: 650; }
+
+    input, button {
+      min-height: 46px;
+      width: 100%;
+      border-radius: 9px;
+      font: inherit;
+    }
+
+    input {
+      padding: 8px 12px;
+      border: 1px solid #ac7281;
+      background: #fffcf8;
+      color: var(--ink);
+    }
+
+    button { padding: 9px 12px; cursor: pointer; font-weight: 700; }
+    .book { border: 1px solid var(--red); color: white; background: var(--red); }
+    .book:hover { background: #79112d; }
+    #cancel { border: 1px solid #ac7281; background: transparent; color: var(--red); }
+    #cancel:hover:not(:disabled) { background: #f8e2e5; }
+    #cancel:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 3px solid #795010; outline-offset: 3px; }
+
+    #message {
+      margin: 0;
+      padding: 10px 12px;
+      border-left: 3px solid #ac7424;
+      background: #faebd4;
+      overflow-wrap: anywhere;
+    }
+
+
+    #message:empty { display: none; }
+    .site-menu { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:12px; padding:12px 20px; background:#390916; border-bottom:1px solid #deac5c; }
+    .site-menu a { color:#f5ce80; font-weight:700; text-decoration:none; padding:5px; }
+    .site-menu a:first-child { margin-right:auto; }
+    .site-menu a:hover { text-decoration:underline; }
+    .ticket-preview { display:grid; gap:4px; padding:14px 18px; border-radius:12px; border:1px solid #deac5c; color:#fff7eb; background:linear-gradient(120deg,#851c3a,#390916); text-decoration:none; }
+    .ticket-preview strong { font:1.5rem Georgia,serif; }
+    .ticket-preview span { color:#f5ce80; }
+
+
+    #saved-events {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .event-card {
+      border: 1px solid #ddbc88;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fffcf8;
+      overflow-wrap: anywhere;
+    }
+
+    .event-flyer, .flyer-placeholder {
+      width: 100%;
+      height: 220px;
+      border-radius: 9px;
+      background: radial-gradient(ellipse at top, #9c193c, #390916);
+    }
+
+    .event-flyer { display: block; object-fit: contain; }
+    .flyer-placeholder { display: grid; place-items: center; color: #f5ce80; font-size: 3rem; }
+    .event-card p { margin: 10px 0; }
+    .event-card p:empty { display: none; }
+
+    @media (max-width: 650px) {
+      .ticket { grid-template-columns: 1fr; max-width: 440px; }
+      .poster { min-height: auto; }
+      .poster::before { border-radius: 19px 19px 0 0; }
+      .art { width: min(100%, 160px); height: 177px; margin-bottom: 15px; }
+      h1 { max-width: 10ch; }
+    }
+    body {
+      background: radial-gradient(ellipse at 10% 0%, #912948, transparent 48%),
+                  radial-gradient(ellipse at 94% 45%, #67172f, transparent 53%), var(--wine);
+    }
+    .ticket { width: min(100%, 1120px); grid-template-columns: minmax(0, 1fr); }
+    .poster {
+      grid-template-columns: minmax(0, 1fr) minmax(180px, .72fr);
+      grid-template-rows: 1fr;
+      align-items: center;
+      gap: clamp(18px, 5vw, 70px);
+      min-height: 490px;
+      padding: clamp(32px, 7vw, 84px);
+      background: radial-gradient(ellipse at 77% 36%, #b8445d, transparent 53%),
+                  repeating-linear-gradient(135deg, #f9cb760b 0 1px, transparent 1px 22px),
+                  linear-gradient(125deg, #420d21, #7d1b39 62%, #581126);
+    }
+    .poster::before { border-radius: 17px; }
+    .poster .art {
+      grid-column: 2;
+      grid-row: 1;
+      width: min(100%, 280px);
+      height: clamp(220px, 32vw, 330px);
+      margin: 0;
+      background: radial-gradient(ellipse at center, #f4c47245, transparent 69%);
+      box-shadow: 0 0 48px #f4c47225;
+    }
+    .poster-copy { grid-column: 1; grid-row: 1; }
+    .poster .location { margin-bottom: 14px; }
+    .poster h1 { max-width: 8ch; font-size: clamp(3.4rem, 8vw, 7rem); line-height: .94; }
+    .poster-action {
+      display: inline-block;
+      margin-top: 26px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: #f5ce80;
+      color: #40121e;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .poster-action:hover { background: #ffe2a8; }
+    .poster-action:focus-visible { outline-color: #fff0c6; }
+    .sample-booking { border-top: 1px solid #ddbc88; }
+    .sample-booking summary { cursor: pointer; font-weight: 700; }
+    .sample-booking > form { margin: 18px 0 12px; }
+    @media (max-width: 650px) {
+      .poster { min-height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; gap: 24px; }
+      .poster-copy { grid-column: 1; grid-row: 1; }
+      .poster .art { grid-column: 1; grid-row: 2; width: min(70%, 190px); height: 205px; }
+      .poster h1 { max-width: 9ch; }
+    }
+    #finder { display:flex; flex-wrap:wrap; align-items:end; gap:14px; padding:18px; background:linear-gradient(110deg,#750e2d,#390916); border:1px solid #deac5c; border-radius:20px 6px; color:#f5ce80; }
+    #finder label { display:grid; gap:6px; flex:1 1 140px; min-width:0; color:inherit; font:600 14px system-ui; }
+    #finder label:first-child { flex:2 1 210px; }
+    #finder input { width:100%; min-width:0; height:44px; box-sizing:border-box; border:1px solid #cf985c; border-radius:9px; color-scheme:dark; background:#360716; color:white; font:16px system-ui; }
+    #finder input::placeholder { color:#e2bac2; }
+    #finder button { background:#f5ce80; color:#390916; border:0; border-radius:9px; min-height:44px; }
+    #finder :focus-visible { outline:3px solid #ffd680; }
+    #saved-events [hidden] { display:none; }
+    #matches { margin:0; font-weight:600; }
+  </style><link rel="stylesheet" href="/mobile.css">
+</head>
+<body>
+  <main class="ticket">
+    <nav class="site-menu" aria-label="Main menu"><a href="#events">Events</a><!-- account-links --></nav>
+    <section class="poster" aria-labelledby="event-title">
+      <div class="art" aria-hidden="true">
+        <span class="spark">&#10022;</span>
+        <span class="spark">&#10022;</span>
+        <span class="spark">&#10022;</span>
+        <div class="dress"></div>
+      </div>
+      <div class="poster-copy">
+        <p class="location">Lagos, Nigeria</p>
+        <h1 id="event-title">Group 60 DSA Project</h1>
+        <a class="poster-action" href="#events">Explore upcoming events →</a>
+      </div>
+    </section>
+
+
+ <section class="booking" style="grid-column: 1 / -1">
+  <!-- latest-ticket -->
+  <h2 id="events">Upcoming events</h2>
+  <div id="finder" role="search" aria-label="Find events">
+    <label>Search events<input type="search" id="query" placeholder="Event name or venue"></label>
+    <label>Event date<input type="date" id="when"></label>
+    <label>Max price (₦)<input type="number" min="0" step="0.01" id="budget" placeholder="Any price"></label>
+    <button type="button" id="clear-filters">Clear filters</button>
+  </div>
+  <p id="matches" role="status"></p>
+  <ul id="saved-events"></ul>
+  <form id="cancel-saved-booking">
+  <label for="booking-reference">Booking reference</label>
+  <input id="booking-reference" placeholder="BOOK-1" required>
+  <button type="submit">Cancel a saved booking</button>
+  <p id="cancel-status" role="status"></p>
+</form>
+
+</section>
+
+<script>
+  const finder = document.querySelector("#finder");
+  const query = finder.querySelector("#query");
+  const when = finder.querySelector("#when");
+  const budget = finder.querySelector("#budget");
+  const matches = document.querySelector("#matches");
+  function filterEvents() {
+    const cards = document.querySelectorAll("#saved-events .event-card");
+    const term = query.value.trim().toLowerCase();
+    let count = 0;
+    for (const card of cards) {
+      const data = card.dataset;
+      card.hidden = !data.search.includes(term) ||
+        (when.value !== "" && data.date !== when.value) ||
+        (budget.value !== "" && Number(data.kobo) > Math.round(Number(budget.value) * 100));
+      if (!card.hidden) count++;
+    }
+    matches.textContent = !cards.length ? "" : !budget.validity.valid ? "Enter a positive price or 0 for free events." :
+      count ? count + (count === 1 ? " event found" : " events found") : "No matching events. Try clearing the filters.";
+  }
+  finder.addEventListener("input", filterEvents);
+  finder.querySelector("#clear-filters").addEventListener("click", () => {
+    query.value = when.value = budget.value = "";
+    filterEvents();
+    query.focus();
+  });
+
+  async function showSavedEvents() {
+    const list = document.querySelector("#saved-events");
+
+    try {
+      const response = await fetch("/api/events");
+      if (!response.ok) throw new Error("Could not load events");
+      const events = await response.json();
+      list.replaceChildren();
+      matches.textContent = "";
+
+      if (events.length === 0) {
+        list.textContent = "No events have been published yet.";
+        return;
+      }
+
+      for (const event of events) {
+        const item = document.createElement("li");
+        item.className = "event-card";
+        item.dataset.search = (event.title + " " + event.venue).toLowerCase();
+        item.dataset.date = event.date.slice(0, 10);
+        item.dataset.kobo = Math.min(event.price_kobo,...(event.categories||[]).map(t=>t.price));
+
+        if (event.flyer_url) {
+          const flyer = document.createElement("img");
+          flyer.className = "event-flyer";
+          flyer.src = event.flyer_url;
+          flyer.alt = `Flyer for ${event.title}`;
+          flyer.loading = "lazy";
+          item.appendChild(flyer);
+        } else {
+          const placeholder = document.createElement("div");
+          placeholder.className = "flyer-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.textContent = "✦";
+          item.appendChild(placeholder);
+        }
+        const tiers = [{id:0,name:"Regular",price:event.price_kobo}, ...(event.categories||[])];
+        const select = document.createElement("select");
+        select.setAttribute("aria-label","Ticket category for "+event.title);
+        select.style.cssText="width:100%;padding:10px;margin-bottom:12px;border:1px solid #cd9e53;background:#470519;color:#ffda84;border-radius:8px;font:inherit";
+        for(const t of tiers) select.add(new Option(t.name+" · ₦"+(t.price/100).toLocaleString("en-NG"), t.id));
+        select.onchange=updateCard;
+        const details = document.createElement("p");
+        const button = document.createElement("button");
+        const status = document.createElement("p");
+        let seats = event.seats_left;
+        button.type = "button";
+        button.className = "book";
+        status.setAttribute("role", "status");
+
+        function updateCard() {
+          select.hidden=seats<=0 || tiers.length===1;
+          const price=(tiers[select.selectedIndex].price/100).toLocaleString("en-NG");
+          const availability = seats > 0 ? `${seats} tickets left` : "Sold out";
+          details.textContent = `${event.title} · ${event.venue} · ${event.date} · ₦${price} · ${availability}`;
+          button.textContent = seats > 0 ? "Book 1 ticket" : "Join waitlist";
+        }
+
+        button.addEventListener("click", async () => {
+          const booking = seats > 0;
+          button.disabled = true;
+          try {
+            const response = await fetch(booking ? "/api/bookings" : `/api/waitlist/${event.id}`, {
+              method: "POST",
+              body: booking ? new URLSearchParams({ eventId: event.id, quantity: "1", tier:select.value }) : undefined
+            });
+            status.textContent = await response.text();
+            if (booking && response.ok) seats -= 1;
+            if (booking && response.status === 409) { await showSavedEvents(); return; }
+            updateCard();
+          } catch {
+            status.textContent = "Could not complete your request. Try again.";
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+        updateCard();
+        item.append(details, select, button, status);
+        list.appendChild(item);
+      }
+      filterEvents();
+    } catch {
+      list.textContent = "Could not load events. Try refreshing the page.";
+    }
+  }
+
+  const cancelForm = document.querySelector("#cancel-saved-booking");
+  const referenceInput = document.querySelector("#booking-reference");
+  const cancelStatus = document.querySelector("#cancel-status");
+
+  cancelForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const reference = referenceInput.value.trim().toUpperCase();
+    if (!/^BOOK-[1-9]\d*$/.test(reference)) {
+      cancelStatus.textContent = "Enter a booking reference like BOOK-1.";
+      return;
+    }
+
+    const button = cancelForm.querySelector("button");
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/bookings/${reference}/cancel`, { method: "POST" });
+      cancelStatus.textContent = await response.text();
+      if (response.ok) {
+        cancelForm.reset();
+        await showSavedEvents();
+      }
+    } catch {
+      cancelStatus.textContent = "Could not cancel the booking. Try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  showSavedEvents();
+</script>
+    <details class="booking sample-booking">
+      <summary>Try a sample booking</summary>
+      <p class="count">Tickets available <strong id="available">3</strong></p>
+
+      <form id="booking-form">
+        <label for="quantity">Number of tickets</label>
+        <input id="quantity" type="number" min="1" step="1" value="1" required>
+        <button class="book" type="submit">Book tickets</button>
+      </form>
+
+      <button id="cancel" type="button" disabled>Cancel latest booking</button>
+      <p id="message" role="status"></p>
+    </details>
+</main>
+
+  <script>
+    let ticketsLeft = 3;
+    let nextReference = 1;
+    const bookings = [];
+    const available = document.querySelector("#available");
+    const message = document.querySelector("#message");
+    const cancel = document.querySelector("#cancel");
+
+    document.querySelector("#booking-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const quantity = document.querySelector("#quantity").valueAsNumber;
+
+      if (quantity > ticketsLeft) {
+        message.textContent = `Booking refused. Only ${ticketsLeft} available.`;
+        return;
+      }
+
+      const reference = `BOOK-${nextReference++}`;
+      bookings.push({ reference, quantity });
+      ticketsLeft -= quantity;
+      available.textContent = ticketsLeft;
+      cancel.disabled = false;
+      message.textContent = `Booked ${quantity} ticket(s). Reference: ${reference}`;
+    });
+
+    cancel.addEventListener("click", () => {
+      const booking = bookings.pop();
+      ticketsLeft += booking.quantity;
+      available.textContent = ticketsLeft;
+      cancel.disabled = bookings.length === 0;
+      message.textContent = `${booking.reference} cancelled.`;
+    });
+  </script>
+</body>
+</html>

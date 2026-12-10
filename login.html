@@ -94,7 +94,6 @@
     <div class="sign-in-layout">
       <section class="sign-in-art" aria-label="Runway motion graphics">
         <canvas id="runway-reel" data-flyers="" width="576" height="576" aria-hidden="true"></canvas>
-        <button id="reel-control" type="button">Play animation</button>
       </section>
       <div class="sign-in-details">
     <h1>Sign in <span aria-hidden="true">✦</span></h1>
@@ -113,6 +112,7 @@
 
     <p><a href="/forgot-password">Forgot password?</a></p>
     <p>New here? <a href="/signup">Create attendee account</a></p>
+    <p>Organizing an event? <a href="/signup?role=organizer">Create organizer account</a></p>
     <p><a href="/">Back to events</a></p>
     </div>
     </div>
@@ -208,8 +208,6 @@
     const fade=Math.max(0,1-t/.19,1-(2.4-t)/.19);
     g.fillStyle="rgba(31,6,16,"+(fade*.86)+")";g.fillRect(0,0,size,size);
   }
-
-  const control = document.querySelector("#reel-control");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let frame;
   let start = 0;
@@ -226,15 +224,12 @@
 
   function setPlaying(next) {
     playing = next;
-    control.textContent = playing ? "Pause animation" : "Play animation";
     cancelAnimationFrame(frame);
     if (playing) {
       start = 0;
       frame = requestAnimationFrame(animate);
     }
   }
-
-  control.addEventListener("click", () => setPlaying(!playing));
   reducedMotion.addEventListener("change", (event) => {
     if (event.matches) setPlaying(false);
   });

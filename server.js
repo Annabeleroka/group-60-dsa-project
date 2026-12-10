@@ -314,6 +314,7 @@ createServer(async (request, response) => {
   }
 
   if (url.pathname === "/signup") {
+    const role = url.searchParams.get("role") === "organizer" ? "organizer" : "attendee";
     let message = "";
     let status = 200;
 
@@ -334,7 +335,7 @@ createServer(async (request, response) => {
           password.length < 8 || password.length > 256) {
         status = 400;
         message = "Enter a valid email and a password of 8 to 256 characters.";
-      } else if (!accounts.createAccount(email, password, "attendee")) {
+      } else if (!accounts.createAccount(email, password, role)) {
         status = 409;
         message = "That email already has an account. Try signing in.";
       } else {
@@ -350,15 +351,16 @@ createServer(async (request, response) => {
 
     const notice = message ? `<p role="alert">${escapeText(message)}</p>` : "";
     const content = `<main class="signup-card">
-      <h1>Join the runway</h1>
+      <h1>${role === "organizer" ? "Create an organizer account" : "Join the runway"}</h1>
       ${notice}
-      <form method="post" action="/signup">
+      <form method="post" action="${role === "organizer" ? "/signup?role=organizer" : "/signup"}">
         <label for="email">Email</label>
         <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
         <label for="password">Password (at least 8 characters)</label>
         <input id="password" name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
-        <button type="submit">Create attendee account</button>
+        <button type="submit">Create ${role} account</button>
       </form>
+      <p>${role === "attendee" ? "Planning events? <a href=\"/signup?role=organizer\">Create an organizer account</a>" : "Want to book tickets? <a href=\"/signup\">Create an attendee account</a>"}</p>
       <p>Already have an account? <a href="/login">Sign in</a></p>
     </main>`;
     const style = "<style>.signup-card{color:#f5ce80;background:#561026;border-radius:42px 10px;box-shadow:0 18px 60px #250611aa}.signup-card input{color:#f5ce80;background:#350817;border-color:#f5ce80}.signup-card button{color:#350817;background:#f5ce80;border-color:#f5ce80}.signup-card a{color:#f5ce80}.signup-card [role=alert]{padding:10px;border:1px solid #f5ce80;border-radius:8px}</style>";
@@ -962,6 +964,12 @@ createServer(async (request, response) => {
 
     saveEvent.run(title, venue, date, price * 100, capacity, flyerData, organizer.id);
     response.writeHead(303, { Location: "/organizer?published=1" });
+    response.end();
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/" && !accounts.currentAccount(cookie)) {
+    response.writeHead(303, { Location: "/login" });
     response.end();
     return;
   }

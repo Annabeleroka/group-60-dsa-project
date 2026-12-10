@@ -13,7 +13,12 @@ require("node:fs").mkdirSync(dirname(dbPath), { recursive: true });
 const db = new DatabaseSync(dbPath);
 const accounts = setupAccounts(db);
 const handleSupport = setupSupport(db, accounts, escapeText);
-const { randomBytes } = require("node:crypto");
+const { randomBytes, createHash, timingSafeEqual, scryptSync } = require("node:crypto");
+
+db.exec(`CREATE TABLE IF NOT EXISTS owner_recovery_state (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  consumed_at INTEGER NOT NULL
+)`);
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS app_settings (
@@ -296,6 +301,71 @@ createServer(async (request, response) => {
   if (url.pathname === "/mobile.css") {
     response.writeHead(200,{"Content-Type":"text/css; charset=utf-8","Cache-Control":"no-cache"});
     return response.end(readFileSync(join(__dirname,"mobile.css")));
+  }
+  if (url.pathname === "/owner/reset-password") {
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Referrer-Policy", "no-referrer");
+    const configuredEmail = (process.env.OWNER_EMAIL || "").trim().toLowerCase();
+    const configuredToken = process.env.OWNER_RECOVERY_TOKEN || "";
+    const renderOwnerReset = (message = "", status = 200) => {
+      response.writeHead(status, { "Content-Type": "text/html; charset=utf-8" });
+      response.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner password reset</title><link rel="stylesheet" href="/mobile.css"><style>body{min-height:100vh;background:radial-gradient(ellipse at top left,#95112d,transparent 68%),#300410;color:#ffda86;font:16px/1.5 system-ui}main{max-width:620px;margin:40px auto;padding:28px}form,label{display:grid;gap:10px}form{gap:16px;margin-top:24px}input,button{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfa953;border-radius:10px;background:#380616;color:#ffe3a4;font:inherit}button{background:#ffd278;color:#410416;font-weight:bold;cursor:pointer}a{color:inherit}</style></head><body><main><p><a href="/login">← Sign in</a></p><h1>Owner password reset</h1>${message ? `<p role="alert">${escapeText(message)}</p>` : ""}<p>Use the private reset key saved in your hosting settings and choose a new password.</p><form method="post" action="/owner/reset-password"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Private reset key<input name="key" type="password" autocomplete="off" required></label><label>New password<input name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label><label>Confirm new password<input name="confirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required></label><button type="submit">Set new password</button></form></main></body></html>`);
+    };
+    if (!configuredEmail || configuredToken.length < 32) {
+      return renderOwnerReset("Owner password reset is not enabled. The app owner must set OWNER_EMAIL and a private OWNER_RECOVERY_TOKEN in the hosting settings.", 503);
+    }
+    if (request.method === "GET") return renderOwnerReset();
+    if (request.method !== "POST") {
+      response.writeHead(405, { Allow: "GET, POST" });
+      return response.end("Method not allowed.");
+    }
+    if (request.headers["sec-fetch-site"] === "cross-site" ||
+        (request.headers.origin && !["http://" + request.headers.host, "https://" + request.headers.host].includes(request.headers.origin))) {
+      return renderOwnerReset("Request blocked. Please open this form from the app website.", 403);
+    }
+    let body = "";
+    let bodyLength = 0;
+    request.setEncoding("utf8");
+    for await (const chunk of request) {
+      bodyLength += Buffer.byteLength(chunk);
+      if (bodyLength <= 8192) body += chunk;
+    }
+    if (bodyLength > 8192) return renderOwnerReset("The form was too large. Please try again.", 413);
+    const fields = new URLSearchParams(body);
+    const email = (fields.get("email") || "").trim().toLowerCase();
+    const key = fields.get("key") || "";
+    const password = fields.get("password") || "";
+    const confirm = fields.get("confirm") || "";
+    const state = db.prepare("SELECT consumed_at FROM owner_recovery_state WHERE id=1").get();
+    const savedDigest = createHash("sha256").update(configuredToken).digest();
+    const submittedDigest = createHash("sha256").update(key).digest();
+    const keyMatches = timingSafeEqual(savedDigest, submittedDigest);
+    const account = db.prepare("SELECT id FROM accounts WHERE email=? AND role='organizer'").get(configuredEmail);
+    if (state) return renderOwnerReset("This one-time reset has already been used. Sign in with the new password.", 410);
+    if (password.length < 8 || password.length > 256 || password !== confirm) {
+      return renderOwnerReset("Enter matching passwords between 8 and 256 characters.", 400);
+    }
+    if (!keyMatches || email !== configuredEmail || !account) {
+      return renderOwnerReset("The email or private reset key is incorrect.", 400);
+    }
+    const salt = randomBytes(16).toString("hex");
+    const hash = scryptSync(password, salt, 64).toString("hex");
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      if (db.prepare("SELECT 1 FROM owner_recovery_state WHERE id=1").get()) {
+        db.exec("ROLLBACK");
+        return renderOwnerReset("This one-time reset has already been used. Sign in with the new password.", 410);
+      }
+      db.prepare("UPDATE accounts SET password_salt=?, password_hash=? WHERE id=? AND email=? AND role='organizer'").run(salt, hash, account.id, configuredEmail);
+      db.prepare("DELETE FROM sessions WHERE account_id=?").run(account.id);
+      db.prepare("INSERT INTO app_owner (id, account_id) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET account_id=excluded.account_id").run(account.id);
+      db.prepare("INSERT INTO owner_recovery_state (id, consumed_at) VALUES (1, ?)").run(Date.now());
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+    return renderOwnerReset("Password changed. Sign in with your new password. The reset key cannot be used again.");
   }
   if (["/recovery","/forgot-password","/notifications"].includes(url.pathname)){
     try { await updates.handle(request,response,url); }
@@ -1006,6 +1076,9 @@ createServer(async (request, response) => {
   if (file === "login.html") {
     const flyerIds = listFeaturedFlyers.all().map(event => event.id).join(",");
     page = page.replace('data-flyers=""', () => 'data-flyers="' + flyerIds + '"');
+    if ((process.env.OWNER_RECOVERY_TOKEN || "").length >= 32 && (process.env.OWNER_EMAIL || "").trim()) {
+      page = page.replace('<p><a href="/forgot-password">Forgot password?</a></p>', '<p><a href="/forgot-password">Forgot password?</a></p><p><a href="/owner/reset-password">Reset owner password</a></p>');
+    }
     response.setHeader("Cache-Control", "no-store");
   }
   if (file === "login.html" && url.searchParams.has("registered")) {

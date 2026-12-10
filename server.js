@@ -319,10 +319,6 @@ createServer(async (request, response) => {
       response.writeHead(405, { Allow: "GET, POST" });
       return response.end("Method not allowed.");
     }
-    if (request.headers["sec-fetch-site"] === "cross-site" ||
-        (request.headers.origin && !["http://" + request.headers.host, "https://" + request.headers.host].includes(request.headers.origin))) {
-      return renderOwnerReset("Request blocked. Please open this form from the app website.", 403);
-    }
     let body = "";
     let bodyLength = 0;
     request.setEncoding("utf8");

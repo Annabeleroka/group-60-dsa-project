@@ -56,7 +56,11 @@ function setupUpdates(db,accounts,escape){
       }),
       signal:AbortSignal.timeout(10000)
     });
-    return response.ok;
+    if(!response.ok){
+      console.error("Recovery email API returned HTTP "+response.status+".");
+      return false;
+    }
+    return true;
   }
   const password='<label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="256" required></label><label>Confirm password<input type="password" name="confirm" autocomplete="new-password" required></label>';
   async function handle(req,res,url){
@@ -81,7 +85,11 @@ function setupUpdates(db,accounts,escape){
     if(!post&&req.method!=="GET")return page("Method unavailable","",405);
     let fields=new URLSearchParams();
     if(post){
-      if(req.headers["sec-fetch-site"]==="cross-site"||(req.headers.origin&&!["http://"+req.headers.host,"https://"+req.headers.host].includes(req.headers.origin)))return page("Request blocked","",403);
+      const forwardedHost=(req.headers["x-forwarded-host"]||"").split(",")[0].trim().toLowerCase();
+      const requestHost=(forwardedHost||req.headers.host||"").toLowerCase();
+      let originHost="";
+      try{originHost=new URL(req.headers.origin||"").host.toLowerCase()}catch{}
+      if(req.headers.origin&&originHost!==requestHost)return page("Request blocked","",403);
       let body="";req.setEncoding("utf8");
       for await(const chunk of req){body+=chunk;if(body.length>8192)return page("Form too large","",413)}
       fields=new URLSearchParams(body);
@@ -108,11 +116,13 @@ function setupUpdates(db,accounts,escape){
         const account=db.prepare("SELECT id FROM accounts WHERE email=?").get(email);
         if(account){
           const code=issue(account.id,Date.now()+15*60*1000);
+          let sent=false;
           try{
-            if(!await sendRecoveryEmail(email,code))console.error("Password recovery email was rejected by the email provider.");
+            sent=await sendRecoveryEmail(email,code);
           }catch(error){console.error("Password recovery email could not be sent:",error.message);}
+          if(!sent)db.prepare("DELETE FROM recovery_codes WHERE account_id=? AND hash=?").run(account.id,digest(code));
         }
-        return page("Check your email",'<p>If an account matches that email address, a recovery code has been sent. The code expires in 15 minutes.</p><p><a href="/reset-password">Enter recovery code →</a></p>');
+        return page("Check your email",'<p>If an account matches that email address, we tried to send a recovery code. Check your inbox and spam folder. The code expires in 15 minutes.</p><p><a href="/reset-password">Enter recovery code →</a></p>');
       }
       return page("Forgot password?",'<p>Enter the email address on your account. If it matches an account, we will email you a recovery code.</p><form method="post"><label>Email<input name="email" type="email" autocomplete="email" required></label><button>Send recovery code</button></form>');
     }

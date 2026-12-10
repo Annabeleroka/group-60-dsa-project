@@ -1076,9 +1076,6 @@ createServer(async (request, response) => {
   if (file === "login.html") {
     const flyerIds = listFeaturedFlyers.all().map(event => event.id).join(",");
     page = page.replace('data-flyers=""', () => 'data-flyers="' + flyerIds + '"');
-    if ((process.env.OWNER_RECOVERY_TOKEN || "").length >= 32 && (process.env.OWNER_EMAIL || "").trim()) {
-      page = page.replace('<p><a href="/forgot-password">Forgot password?</a></p>', '<p><a href="/forgot-password">Forgot password?</a></p><p><a href="/owner/reset-password">Reset owner password</a></p>');
-    }
     response.setHeader("Cache-Control", "no-store");
   }
   if (file === "login.html" && url.searchParams.has("registered")) {

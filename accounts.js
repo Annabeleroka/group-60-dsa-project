@@ -31,8 +31,13 @@ function setupAccounts(db) {
   const addSession = db.prepare("INSERT INTO sessions VALUES (?, ?, ?)");
   const dropSession = db.prepare("DELETE FROM sessions WHERE token_hash = ?");
   const removeExpired = db.prepare("DELETE FROM sessions WHERE expires_at <= ?");
+  const configuredOwnerEmail = (process.env.OWNER_EMAIL || "").trim().toLowerCase();
   const lookupSession = db.prepare(`
-    SELECT accounts.id, email, role, EXISTS (SELECT 1 FROM app_owner WHERE account_id = accounts.id) AS is_owner
+    SELECT accounts.id, email, role,
+      CASE WHEN ? <> ''
+        THEN (accounts.role = 'organizer' AND lower(trim(accounts.email)) = ?)
+        ELSE EXISTS (SELECT 1 FROM app_owner WHERE account_id = accounts.id)
+      END AS is_owner
     FROM sessions JOIN accounts ON accounts.id = sessions.account_id
     WHERE token_hash = ? AND expires_at > ?
   `);
@@ -64,7 +69,7 @@ function setupAccounts(db) {
 
   function currentAccount(cookie) {
     const token = getToken(cookie);
-    return token ? lookupSession.get(hashToken(token), Date.now()) : null;
+    return token ? lookupSession.get(configuredOwnerEmail, configuredOwnerEmail, hashToken(token), Date.now()) : null;
   }
 
   function endSession(cookie) {

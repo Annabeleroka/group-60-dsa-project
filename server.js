@@ -367,7 +367,7 @@ createServer(async (request, response) => {
     }
     return renderOwnerReset("Password changed. Sign in with your new password. The reset key cannot be used again.");
   }
-  if (["/recovery","/forgot-password","/notifications"].includes(url.pathname)){
+  if (["/recovery","/forgot-password","/reset-password","/notifications"].includes(url.pathname)){
     try { await updates.handle(request,response,url); }
     catch(error){console.error(error);if(!response.headersSent)response.writeHead(500);response.end("Please try again.");}
     return;

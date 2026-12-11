@@ -115,7 +115,7 @@ function setupUpdates(db,accounts,escape){
         if(!process.env.BREVO_API_KEY||!process.env.EMAIL_FROM){
           return page("Email not set up yet",'<p>Password recovery email is not configured yet. The app owner needs to add BREVO_API_KEY and EMAIL_FROM in the hosting settings.</p>',503);
         }
-        const account=db.prepare("SELECT id FROM accounts WHERE email=?").get(email);
+        const account=db.prepare("SELECT id FROM accounts WHERE lower(trim(email))=?").get(email);
         if(account){
           const code=issue(account.id,Date.now()+15*60*1000);
           let sent=false;
@@ -140,7 +140,7 @@ function setupUpdates(db,accounts,escape){
     if(post){
       const value=fields.get("password")||"";
       const code=(fields.get("code")||"").trim().toLowerCase();
-      const row=db.prepare("SELECT r.* FROM recovery_codes r JOIN accounts a ON a.id=r.account_id WHERE a.email=? AND hash=? AND (expires IS NULL OR expires>?)").get((fields.get("email")||"").trim().toLowerCase(),digest(code),Date.now());
+      const row=db.prepare("SELECT r.* FROM recovery_codes r JOIN accounts a ON a.id=r.account_id WHERE lower(trim(a.email))=? AND hash=? AND (expires IS NULL OR expires>?)").get((fields.get("email")||"").trim().toLowerCase(),digest(code),Date.now());
       if(value.length<8||value.length>256||value!==fields.get("confirm"))error="Enter matching passwords of 8 to 256 characters.";
       else if(row){
         const salt=randomBytes(16).toString("hex");
@@ -159,7 +159,7 @@ function setupUpdates(db,accounts,escape){
 module.exports={setupUpdates};
 if(require.main===module){
   const db=new (require("node:sqlite").DatabaseSync)(require("node:path").join(__dirname,"tickets.db"));
-  const account=db.prepare("SELECT id FROM accounts WHERE email=?").get((process.argv[2]||"").trim().toLowerCase());
+  const account=db.prepare("SELECT id FROM accounts WHERE lower(trim(email))=?").get((process.argv[2]||"").trim().toLowerCase());
   if(!account){console.error("Use node updates.js followed by an existing account email.");process.exitCode=1;}
   else console.log("Private recovery code, valid for 15 minutes:",setupUpdates(db).issue(account.id,Date.now()+900000));
   db.close();

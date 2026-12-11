@@ -40,7 +40,7 @@ The tests use temporary databases and do not use your `tickets.db` event data.
 
 ## Demo and public launch
 
-Payments are simulated. The app does not collect real money or send recovery emails. Do not use real card details.
+Payments are simulated. The app does not collect real money. Password recovery can send email through Brevo when `BREVO_API_KEY` and `EMAIL_FROM` are configured and Brevo has activated transactional sending. Do not use real card details.
 
 This project is set up for a local demonstration. A public launch needs a real payment provider, secure email delivery for password recovery, HTTPS, and deployment configuration. Keep `tickets.db` and passwords private.
 

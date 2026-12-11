@@ -85,11 +85,13 @@ function setupUpdates(db,accounts,escape){
     if(!post&&req.method!=="GET")return page("Method unavailable","",405);
     let fields=new URLSearchParams();
     if(post){
+      if(!forgot&&!reset){
       const forwardedHost=(req.headers["x-forwarded-host"]||"").split(",")[0].trim().toLowerCase();
       const requestHost=(forwardedHost||req.headers.host||"").toLowerCase();
       let originHost="";
       try{originHost=new URL(req.headers.origin||"").host.toLowerCase()}catch{}
       if(req.headers.origin&&originHost!==requestHost)return page("Request blocked","",403);
+      }
       let body="";req.setEncoding("utf8");
       for await(const chunk of req){body+=chunk;if(body.length>8192)return page("Form too large","",413)}
       fields=new URLSearchParams(body);
